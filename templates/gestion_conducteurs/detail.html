@@ -1,0 +1,60 @@
+<!-- =============================================================================
+     templates/gestion_conducteurs/detail.html
+     ============================================================================= -->
+{% extends 'base.html' %}
+
+{% block title %}{{ conducteur.nom }} {{ conducteur.prenom }} - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Détail du Conducteur</h2>
+    <a href="{% url 'gestion_conducteurs:liste' %}" class="btn btn-secondary">
+        ← Retour à la liste
+    </a>
+</div>
+
+<div class="detail-container">
+    <div class="detail-card">
+        <div class="detail-header">
+            <h3>{{ conducteur.nom|escape }} {{ conducteur.prenom|escape }}</h3>
+        </div>
+        
+        <div class="detail-content">
+            <div class="detail-row">
+                <span class="detail-label">Nom :</span>
+                <span class="detail-value">{{ conducteur.nom|escape }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Prénom :</span>
+                <span class="detail-value">{{ conducteur.prenom|escape }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Date de naissance :</span>
+                <span class="detail-value">{{ conducteur.date_naissance|date:"d/m/Y" }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Date d'embauche :</span>
+                <span class="detail-value">{{ conducteur.date_embauche|date:"d/m/Y" }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Âge :</span>
+                <span class="detail-value">
+                    {% now "Y" as current_year %}
+                    {{ current_year|add:0|add:conducteur.date_naissance.year|add:"-2024" }} ans
+                </span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Ancienneté :</span>
+                <span class="detail-value">
+                    {{ current_year|add:0|add:conducteur.date_embauche.year|add:"-2024" }} ans
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

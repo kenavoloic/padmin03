@@ -1,0 +1,92 @@
+<!-- =============================================================================
+     templates/gestion_conducteurs/liste.html
+     ============================================================================= -->
+{% extends 'base.html' %}
+
+{% block title %}Liste des Conducteurs - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Liste des Conducteurs</h2>
+    <a href="{% url 'gestion_conducteurs:ajouter' %}" class="btn btn-primary">
+        Ajouter un conducteur
+    </a>
+</div>
+
+<!-- Formulaire de recherche sécurisé -->
+<div class="search-form">
+    <form method="get" class="search-bar">
+        <input 
+            type="text" 
+            name="recherche" 
+            value="{{ recherche|escape }}" 
+            placeholder="Rechercher un conducteur..."
+            class="search-input"
+        >
+        <button type="submit" class="btn btn-search">Rechercher</button>
+        {% if recherche %}
+            <a href="{% url 'gestion_conducteurs:liste' %}" class="btn btn-secondary">Effacer</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if page_obj %}
+    <div class="conducteurs-table">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Date de naissance</th>
+                    <th>Date d'embauche</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for conducteur in page_obj %}
+                    <tr>
+                        <td>{{ conducteur.nom|escape }}</td>
+                        <td>{{ conducteur.prenom|escape }}</td>
+                        <td>{{ conducteur.date_naissance|date:"d/m/Y" }}</td>
+                        <td>{{ conducteur.date_embauche|date:"d/m/Y" }}</td>
+                        <td>
+                            <a href="{% url 'gestion_conducteurs:detail' conducteur.id %}" 
+                               class="btn btn-small btn-info">Voir</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if recherche %}&recherche={{ recherche|urlencode }}{% endif %}" 
+                   class="pagination-link">Précédent</a>
+            {% endif %}
+
+            <span class="pagination-info">
+                Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}
+                ({{ page_obj.paginator.count }} conducteur{{ page_obj.paginator.count|pluralize }})
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if recherche %}&recherche={{ recherche|urlencode }}{% endif %}" 
+                   class="pagination-link">Suivant</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% else %}
+    <div class="no-data">
+        {% if recherche %}
+            <p>Aucun conducteur trouvé pour "{{ recherche|escape }}"</p>
+            <a href="{% url 'gestion_conducteurs:liste' %}" class="btn btn-secondary">Voir tous les conducteurs</a>
+        {% else %}
+            <p>Aucun conducteur enregistré.</p>
+            <a href="{% url 'gestion_conducteurs:ajouter' %}" class="btn btn-primary">Ajouter le premier conducteur</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}
